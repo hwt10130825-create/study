@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>같이해줌 - AI 스마트 학습 & 암기 메이트</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans KR & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 모바일 앱 감성을 위한 커스텀 스타일 */
+        body {
+            font-family: 'Noto Sans KR', 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 가로 스크롤바 숨김 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 부드러운 모달 등장 애니메이션 */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0.5; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+        /* 로딩 스피너 펄스 */
+        @keyframes pulseRing {
+            0% { transform: scale(0.85); opacity: 0.8; }
+            50% { transform: scale(1.05); opacity: 0.3; }
+            100% { transform: scale(0.85); opacity: 0.8; }
+        }
+        .animate-pulse-ring {
+            animation: pulseRing 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-brand-100 selection:text-brand-700">
+
+    <!-- 모바일 중심 앱 컨테이너 -->
+    <div id="app-container" class="max-w-md mx-auto min-h-screen bg-slate-50 shadow-2xl relative flex flex-col pb-24">
+
+        <!-- 상단 네비게이션 바 -->
+        <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-100 px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-violet-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                    <i class="fa-solid fa-graduation-cap text-base"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-none">같이해줌</h1>
+                    <p class="text-[11px] text-slate-400 font-medium mt-0.5">AI 요약 · 암기 · 퀴즈 메이트</p>
+                </div>
+            </div>
+
+            <!-- 개인식별코드 버튼 -->
+            <button onclick="openUserCodeModal()" class="flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200/80 active:scale-95 transition px-3 py-1.5 rounded-full border border-slate-200/70">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="header-user-code" class="text-xs font-bold text-slate-700 tracking-wider">GH-0000</span>
+                <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
+            </button>
+        </header>
+
+        <!-- 대시보드 요약 배너 -->
+        <section class="px-4 pt-4 pb-2">
+            <div class="bg-gradient-to-br from-brand-600 via-indigo-600 to-violet-600 rounded-2xl p-4 text-white shadow-lg shadow-brand-600/20 relative overflow-hidden">
+                <!-- 배경 장식 원 -->
+                <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+                <div class="absolute -left-6 -bottom-8 w-24 h-24 rounded-full bg-indigo-400/20 blur-lg pointer-events-none"></div>
+
+                <div class="flex items-start justify-between relative z-10">
+                    <div>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold bg-white/15 px-2.5 py-0.5 rounded-full backdrop-blur-sm">
+                            <i class="fa-solid fa-fire text-amber-300"></i> 오늘도 같이 공부해요!
+                        </span>
+                        <h2 id="nearest-exam-title" class="text-base font-bold mt-2 line-clamp-1">등록된 시험 일정이 없어요</h2>
+                        <p id="nearest-exam-sub" class="text-xs text-indigo-100 mt-0.5">새 학습 자료를 업로드해 계획을 세워보세요</p>
+                    </div>
+                    <div id="nearest-dday-badge" class="bg-white text-brand-700 font-extrabold text-sm px-3 py-1.5 rounded-xl shadow-sm shrink-0">
+                        D-?
+                    </div>
+                </div>
+
+                <!-- 3단계 상태 미니 카운터 -->
+                <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-white/15 relative z-10 text-center">
+                    <div class="bg-white/10 rounded-xl py-2 px-1">
+                        <div class="text-[11px] text-indigo-100">진행 안함</div>
+                        <div id="stat-not-started" class="text-base font-extrabold mt-0.5">0</div>
+                    </div>
+                    <div class="bg-white/10 rounded-xl py-2 px-1">
+                        <div class="text-[11px] text-amber-200">진행중</div>
+                        <div id="stat-in-progress" class="text-base font-extrabold mt-0.5">0</div>
+                    </div>
+                    <div class="bg-white/10 rounded-xl py-2 px-1">
+                        <div class="text-[11px] text-emerald-200">완료</div>
+                        <div id="stat-completed" class="text-base font-extrabold mt-0.5">0</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 메인 탭 전환 (학습 목록 vs 보관함) -->
+        <section class="px-4 mt-2">
+            <div class="bg-slate-200/70 p-1 rounded-xl grid grid-cols-2 gap-1">
+                <button id="tab-active" onclick="switchMainView('active')" class="py-2 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-book-open text-brand-600"></i>
+                    <span>학습 자료실</span>
+                    <span id="count-active" class="bg-brand-100 text-brand-700 px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+                </button>
+                <button id="tab-archive" onclick="switchMainView('archive')" class="py-2 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-700 flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-box-archive"></i>
+                    <span>학습 완료 보관함</span>
+                    <span id="count-archive" class="bg-slate-300/70 text-slate-600 px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 학습 분야별 자동 분류 필터 (가로 스크롤) -->
+        <section class="mt-3">
+            <div id="category-filter-bar" class="flex items-center gap-2 overflow-x-auto no-scrollbar px-4 py-1">
+                <!-- JS로 동적 생성 -->
+            </div>
+        </section>
+
+        <!-- 상태 필터 및 정렬 컨트롤 -->
+        <section class="px-4 mt-2 flex items-center justify-between gap-2">
+            <div id="status-filter-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <button onclick="setStatusFilter('ALL')" data-status="ALL" class="status-pill active px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-white transition">전체</button>
+                <button onclick="setStatusFilter('진행 안함')" data-status="진행 안함" class="status-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-500 border border-slate-200 transition">진행 안함</button>
+                <button onclick="setStatusFilter('진행중')" data-status="진행중" class="status-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-500 border border-slate-200 transition">진행중</button>
+                <button onclick="setStatusFilter('완료')" data-status="완료" class="status-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-500 border border-slate-200 transition">완료</button>
+            </div>
+
+            <select id="sort-select" onchange="renderMaterials()" class="text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 rounded-lg px-2 py-1 focus:outline-none focus:border-brand-500 shrink-0">
+                <option value="priority">우선순위순</option>
+                <option value="dday">시험임박순</option>
+                <option value="newest">최신등록순</option>
+            </select>
+        </section>
+
+        <!-- 학습 카드 리스트 영역 -->
+        <main id="materials-list" class="px-4 mt-3 space-y-3 flex-1">
+            <!-- JS로 카드 렌더링 -->
+        </main>
+
+        <!-- 하단 플로팅 액션 버튼 (자료 업로드) -->
+        <div class="fixed bottom-5 left-0 right-0 max-w-md mx-auto px-4 pointer-events-none z-20 flex justify-end">
+            <button onclick="openUploadModal()" class="pointer-events-auto flex items-center gap-2 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold text-sm px-5 py-3.5 rounded-2xl shadow-xl shadow-brand-600/30 transition-all">
+                <i class="fa-solid fa-plus text-base"></i>
+                <span>자료 업로드</span>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. 자료 업로드 및 시험 날짜 입력 모달 -->
+    <!-- ===================================================================== -->
+    <div id="upload-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up shadow-2xl">
+            <!-- 모달 헤더 -->
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">새 학습 자료 업로드</h3>
+                    <p class="text-xs text-slate-400">PDF나 이미지를 올리면 AI가 요약·암기법·퀴즈를 만들어요</p>
+                </div>
+                <button onclick="closeUploadModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 모달 바디 (스크롤 가능) -->
+            <div class="p-5 overflow-y-auto space-y-4">
+                <!-- 파일 업로드 드롭존 -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                        학습 자료 파일 (PDF 또는 이미지) <span class="text-rose-500">*</span>
+                    </label>
+                    <div id="drop-zone" onclick="document.getElementById('file-input').click()" class="border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50 hover:bg-brand-50/40 rounded-2xl p-5 text-center cursor-pointer transition">
+                        <input type="file" id="file-input" accept="image/*,application/pdf" class="hidden" onchange="handleFileSelect(event)">
+                        <div id="file-placeholder">
+                            <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center mx-auto mb-2.5 text-xl">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <p class="text-xs font-bold text-slate-700">터치하여 PDF 또는 사진 선택</p>
+                            <p class="text-[11px] text-slate-400 mt-1">필기 노트 사진, 교재 스캔 PDF, 캡처 이미지 지원 (최대 15MB)</p>
+                        </div>
+                        <!-- 선택된 파일 미리보기 -->
+                        <div id="file-preview" class="hidden">
+                            <div class="flex items-center gap-3 bg-white p-3 rounded-xl border border-slate-200 text-left">
+                                <div id="file-icon-box" class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 text-lg">
+                                    <i class="fa-solid fa-file-pdf"></i>
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <p id="selected-file-name" class="text-xs font-bold text-slate-800 truncate">document.pdf</p>
+                                    <p id="selected-file-size" class="text-[11px] text-slate-400 mt-0.5">1.2 MB</p>
+                                </div>
+                                <button type="button" onclick="clearSelectedFile(event)" class="text-xs text-rose-500 font-bold px-2 py-1 rounded-lg hover:bg-rose-50">변경</button>
+                            </div>
+                            <img id="image-thumb-preview" class="hidden mt-3 max-h-36 mx-auto rounded-xl border border-slate-200 object-contain" alt="미리보기">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 추가 텍스트 메모 (선택) -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                        추가 텍스트 / 집중 암기 요청사항 <span class="text-slate-400 font-normal">(선택)</span>
+                    </label>
+                    <textarea id="extra-notes-input" rows="2" placeholder="예: 연도별 사건 순서 위주로 암기법을 만들어주세요 / 파일 없이 텍스트만 붙여넣어도 가능해요" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/10"></textarea>
+                </div>
+
+                <!-- 시험 날짜 & 우선순위 2열 배치 -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                            시험 날짜 <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="date" id="exam-date-input" class="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-brand-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                            학습 우선순위
+                        </label>
+                        <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+                            <button type="button" onclick="selectUploadPriority('높음')" data-prio="높음" class="prio-btn py-1.5 rounded-lg text-[11px] font-bold transition text-slate-500">높음</button>
+                            <button type="button" onclick="selectUploadPriority('보통')" data-prio="보통" class="prio-btn py-1.5 rounded-lg text-[11px] font-bold transition bg-white text-brand-600 shadow-xs">보통</button>
+                            <button type="button" onclick="selectUploadPriority('낮음')" data-prio="낮음" class="prio-btn py-1.5 rounded-lg text-[11px] font-bold transition text-slate-500">낮음</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 자료 제목 (비워두면 AI가 자동 생성) -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">
+                        자료 제목 <span class="text-slate-400 font-normal">(비워두면 AI가 자동 분류 및 작명)</span>
+                    </label>
+                    <input type="text" id="custom-title-input" placeholder="예: 정보처리기사 1과목 소프트웨어 설계" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs focus:outline-none focus:border-brand-500">
+                </div>
+            </div>
+
+            <!-- 모달 푸터 -->
+            <div class="p-4 border-t border-slate-100 bg-slate-50 shrink-0">
+                <button onclick="processUploadAndGenerate()" class="w-full py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg shadow-brand-600/25 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>AI 요약 · 암기법 · 학습 설계 시작</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. AI 분석 로딩 오버레이 -->
+    <!-- ===================================================================== -->
+    <div id="ai-loading-overlay" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-md flex items-center justify-center p-6">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-6 text-center shadow-2xl animate-fade-in">
+            <div class="relative w-20 h-20 mx-auto mb-4 flex items-center justify-center">
+                <div class="absolute inset-0 rounded-full bg-brand-500/20 animate-pulse-ring"></div>
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-violet-500 text-white flex items-center justify-center text-2xl shadow-lg">
+                    <i class="fa-solid fa-brain fa-bounce"></i>
+                </div>
+            </div>
+            <h4 class="text-base font-extrabold text-slate-900">같이해줌 AI가 분석 중이에요</h4>
+            <p id="loading-step-text" class="text-xs text-brand-600 font-semibold mt-2 min-h-[18px]">업로드한 자료의 핵심 내용을 읽고 있어요...</p>
+            <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden mt-4">
+                <div id="loading-progress-bar" class="bg-brand-600 h-full rounded-full transition-all duration-500" style="width: 20%"></div>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-3">자료 분량에 따라 5~15초 정도 소요됩니다</p>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. 학습 상세 보기 풀스크린 시트 (학습 설계 / 요약 / 암기법 / 퀴즈) -->
+    <!-- ===================================================================== -->
+    <div id="detail-modal" class="fixed inset-0 z-40 hidden bg-slate-50 flex flex-col max-w-md mx-auto shadow-2xl">
+        <!-- 상세 상단 헤더 -->
+        <div class="bg-white border-b border-slate-100 px-4 py-3 flex items-center justify-between shrink-0">
+            <button onclick="closeDetailModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center active:scale-95 transition">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <div class="flex items-center gap-1.5">
+                <span id="detail-category-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700">분야</span>
+                <span id="detail-dday-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600">D-7</span>
+            </div>
+            <button onclick="promptDeleteCurrentItem()" class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-500 flex items-center justify-center active:scale-95 transition" title="자료 삭제">
+                <i class="fa-regular fa-trash-can"></i>
+            </button>
+        </div>
+
+        <!-- 자료 타이틀 & 상태/우선순위 컨트롤 바 -->
+        <div class="bg-white px-4 pt-3 pb-4 border-b border-slate-200/70 shrink-0">
+            <h2 id="detail-title" class="text-lg font-extrabold text-slate-900 leading-snug">자료 제목</h2>
+            <p id="detail-exam-date-text" class="text-xs text-slate-400 mt-1">시험일: 2026-12-25</p>
+
+            <!-- 3단계 진행 상태 & 우선순위 설정 -->
+            <div class="mt-3.5 flex flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-slate-500 shrink-0">학습 상태</span>
+                    <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl flex-1 max-w-[240px]">
+                        <button onclick="updateItemStatus('진행 안함')" data-detail-status="진행 안함" class="detail-status-btn py-1.5 rounded-lg text-[11px] font-bold transition">진행 안함</button>
+                        <button onclick="updateItemStatus('진행중')" data-detail-status="진행중" class="detail-status-btn py-1.5 rounded-lg text-[11px] font-bold transition">진행중</button>
+                        <button onclick="updateItemStatus('완료')" data-detail-status="완료" class="detail-status-btn py-1.5 rounded-lg text-[11px] font-bold transition">완료</button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-slate-500 shrink-0">우선순위</span>
+                    <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl flex-1 max-w-[240px]">
+                        <button onclick="updateItemPriority('높음')" data-detail-prio="높음" class="detail-prio-btn py-1 rounded-lg text-[11px] font-bold transition">높음</button>
+                        <button onclick="updateItemPriority('보통')" data-detail-prio="보통" class="detail-prio-btn py-1 rounded-lg text-[11px] font-bold transition">보통</button>
+                        <button onclick="updateItemPriority('낮음')" data-detail-prio="낮음" class="detail-prio-btn py-1 rounded-lg text-[11px] font-bold transition">낮음</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 완료 시 나타나는 보관함 이동/복원 배너 -->
+            <div id="archive-action-banner" class="hidden mt-3 pt-3 border-t border-slate-100">
+                <button id="archive-toggle-btn" onclick="toggleArchiveCurrentItem()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-box-archive"></i>
+                    <span>학습 완료! 보관함으로 이동하기</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 4대 핵심 기능 서브 탭 -->
+        <div class="bg-white border-b border-slate-200 grid grid-cols-4 text-center shrink-0">
+            <button onclick="switchDetailTab('plan')" data-dtab="plan" class="dtab-btn py-3 text-xs font-extrabold text-brand-600 border-b-2 border-brand-600 transition">
+                📅 학습설계
+            </button>
+            <button onclick="switchDetailTab('summary')" data-dtab="summary" class="dtab-btn py-3 text-xs font-bold text-slate-400 border-b-2 border-transparent transition">
+                📝 핵심요약
+            </button>
+            <button onclick="switchDetailTab('mnemonic')" data-dtab="mnemonic" class="dtab-btn py-3 text-xs font-bold text-slate-400 border-b-2 border-transparent transition">
+                🧠 암기법
+            </button>
+            <button onclick="switchDetailTab('quiz')" data-dtab="quiz" class="dtab-btn py-3 text-xs font-bold text-slate-400 border-b-2 border-transparent transition">
+                ✍️ 퀴즈
+            </button>
+        </div>
+
+        <!-- 상세 탭 컨텐츠 영역 -->
+        <div id="detail-tab-content" class="flex-1 overflow-y-auto p-4 space-y-3 pb-12">
+            <!-- JS로 동적 렌더링 -->
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4. 개인식별코드 관리 모달 -->
+    <!-- ===================================================================== -->
+    <div id="user-code-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center">
+        <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 animate-slide-up shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                        <i class="fa-solid fa-id-card"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-900">내 개인식별코드 관리</h3>
+                        <p class="text-[11px] text-slate-400">코드를 통해 학습 기록이 안전하게 유지됩니다</p>
+                    </div>
+                </div>
+                <button onclick="closeUserCodeModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="mt-4 space-y-4">
+                <!-- 현재 발급된 코드 박스 -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
+                    <span class="text-[11px] font-bold text-slate-400">현재 접속 중인 개인식별코드</span>
+                    <div class="flex items-center justify-center gap-2.5 mt-1.5">
+                        <span id="modal-current-code" class="text-2xl font-black tracking-widest text-brand-600">GH-0000</span>
+                        <button onclick="copyUserCode()" class="px-3 py-1.5 rounded-xl bg-brand-100 hover:bg-brand-200 text-brand-700 text-xs font-bold transition flex items-center gap-1">
+                            <i class="fa-regular fa-copy"></i> 복사
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-2">다시 접속해도 이 코드로 자동 로그인되어 데이터가 리셋되지 않아요.</p>
+                </div>
+
+                <!-- 다른 식별코드로 불러오기 / 전환 -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">기존 식별코드 입력하여 불러오기</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="switch-code-input" placeholder="예: GH-1234" class="flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-xs font-bold uppercase focus:outline-none focus:border-brand-500">
+                        <button onclick="switchUserCode()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition shrink-0">
+                            코드 전환
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 새 코드 발급 & 백업 내보내기 -->
+                <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
+                    <button onclick="createNewUserCode()" class="py-2.5 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-rotate"></i> 새 코드 발급
+                    </button>
+                    <button onclick="exportBackupJson()" class="py-2.5 px-3 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-download"></i> 데이터 백업
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 5. 커스텀 삭제 확인 모달 (confirm() 대체) -->
+    <!-- ===================================================================== -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-5">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 text-center shadow-2xl animate-fade-in">
+            <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-500 flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h4 class="text-base font-extrabold text-slate-900">자료를 삭제할까요?</h4>
+            <p class="text-xs text-slate-500 mt-1">삭제된 요약, 암기법, 퀴즈 기록은 복구할 수 없습니다.</p>
+            <div class="grid grid-cols-2 gap-2 mt-5">
+                <button onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">취소</button>
+                <button onclick="executeDeleteItem()" class="py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold">삭제하기</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 6. 토스트 알림 컨테이너 (alert() 대체) -->
+    <!-- ===================================================================== -->
+    <div id="toast-container" class="fixed top-16 left-0 right-0 max-w-md mx-auto px-4 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+
+    <!-- ===================================================================== -->
+    <!-- JavaScript 애플리케이션 로직 -->
+    <!-- ===================================================================== -->
+    <script>
+        /**
+         * 같이해줌 (Gachi-Haejum) 앱 상태 관리 및 핵심 로직
+         */
+        const API_KEY = ""; // 런타임 환경에서 자동 주입됨
+        const GEMINI_MODEL = "gemini-3-flash-preview";
+
+        // 전역 상태 객체
+        let state = {
+            userCode: "",
+            materials: [],
+            mainView: "active", // 'active' | 'archive'
+            selectedCategory: "전체",
+            statusFilter: "ALL", // 'ALL' | '진행 안함' | '진행중' | '완료'
+            currentDetailId: null,
+            currentDetailTab: "plan", // 'plan' | 'summary' | 'mnemonic' | 'quiz'
+            uploadFile: null, // { base64, mimeType, name, size }
+            uploadPriority: "보통",
+            quizState: {
+                currentIndex: 0,
+                selectedOption: null,
+                score: 0,
+                answered: false,
+                finished: false
+            }
+        };
+
+        // 기본 학습 분야 목록 (자동 분류 카테고리)
+        const DEFAULT_CATEGORIES = [
+            "전체",
+            "자격증/수험",
+            "어학/외국어",
+            "IT/공학",
+            "인문/사회/역사",
+            "자연/과학",
+            "경영/경제",
+            "기타"
+        ];
+
+        // =====================================================================
+        // 1. 초기화 및 개인식별코드 영속성 관리
+        // =====================================================================
+        window.addEventListener("DOMContentLoaded", () => {
+            initUserCodeAndData();
+            setDefaultExamDate();
+            renderAll();
+        });
+
+        /**
+         * 개인식별코드 초기화: 기존 코드가 있으면 유지하여 리셋 방지
+         */
+        function initUserCodeAndData() {
+            let savedCode = localStorage.getItem("gachihaejum_active_code");
+            if (!savedCode) {
+                savedCode = generateRandomCode();
+                localStorage.setItem("gachihaejum_active_code", savedCode);
+            }
+            state.userCode = savedCode;
+            loadDataForCode(savedCode);
+        }
+
+        function generateRandomCode() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let suffix = "";
+            for (let i = 0; i < 4; i++) {
+                suffix += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return `GH-${suffix}`;
+        }
+
+        function loadDataForCode(code) {
+            const raw = localStorage.getItem(`gachihaejum_data_${code}`);
+            if (raw) {
+                try {
+                    state.materials = JSON.parse(raw);
+                } catch (e) {
+                    state.materials = [];
+                }
+            } else {
+                // 처음 생성된 코드일 경우 앱 기능을 바로 체험할 수 있도록 샘플 학습 자료 1건 제공
+                state.materials = [createSampleMaterial()];
+                saveCurrentData();
+            }
+            updateCodeDisplays();
+        }
+
+        function saveCurrentData() {
+            localStorage.setItem(`gachihaejum_data_${state.userCode}`, JSON.stringify(state.materials));
+            localStorage.setItem("gachihaejum_active_code", state.userCode);
+        }
+
+        function updateCodeDisplays() {
+            document.getElementById("header-user-code").textContent = state.userCode;
+            document.getElementById("modal-current-code").textContent = state.userCode;
+        }
+
+        /**
+         * 신규 사용자에게 보여줄 샘플 데이터 생성
+         */
+        function createSampleMaterial() {
+            const futureDate = new Date();
+            futureDate.setDate(futureDate.getDate() + 5);
+            const examDateStr = futureDate.toISOString().split("T")[0];
+
+            return {
+                id: "sample-" + Date.now(),
+                title: "[샘플] 조선시대 주요 통치 제도 핵심 정리",
+                category: "인문/사회/역사",
+                examDate: examDateStr,
+                priority: "높음",
+                status: "진행중",
+                archived: false,
+                createdAt: Date.now(),
+                summary: [
+                    "의정부는 영의정·좌의정·우의정 3정승의 합의로 국정을 총괄하는 최고 행정 기관이다.",
+                    "육조(이·호·예·병·형·공)는 실제 행정 집행을 담당하며 태종과 세조 때 6조 직계제가 실시되었다.",
+                    "삼사(사헌부·사간원·홍문관)는 권력의 독점과 부정을 방지하는 언론·감찰 기구 역할을 수행했다.",
+                    "승정원은 왕명의 출납을 담당하는 왕의 비서 기관이며, 의금부는 국왕 직속 특별 사법 기관이다.",
+                    "지방 행정은 전국을 8도로 나누고 모든 군현에 수령을 파견하여 중앙 집권 체제를 강화했다."
+                ],
+                mnemonics: [
+                    {
+                        concept: "조선 중앙 언론·감찰 기구 '삼사' 구성",
+                        trick: "사헌부(감찰) · 사간원(간쟁) · 홍문관(경연) 👉 '헌간홍! 삼사가 왕을 견제한다'",
+                        detail: "사헌부는 관리 비리 감찰, 사간원은 왕에게 바른말(간쟁), 홍문관은 왕의 자문과 경연을 담당했습니다."
+                    },
+                    {
+                        concept: "육조의 행정 업무 순서",
+                        trick: "'이호예병형공' 👉 인사(이)하고 돈(호)벌어 예절(예)차리고 군대(병)가서 벌(형)받고 공사(공)한다",
+                        detail: "이조(인사), 호조(재정), 예조(외교·교육), 병조(국방), 형조(사법), 공조(토목·산업) 순으로 외우면 편리합니다."
+                    }
+                ],
+                studyPlan: [
+                    { day: "Day 1 (오늘)", focus: "중앙 정치 기구(의정부·육조) 구조 이해", tip: "6조 직계제와 의정부 서사제의 차이를 비교해보세요.", completed: true },
+                    { day: "Day 2", focus: "삼사(사헌부·사간원·홍문관) 및 승정원·의금부", tip: "암기법 탭의 '헌간홍' 키워드를 소리 내어 3번 반복하세요.", completed: false },
+                    { day: "Day 3", focus: "지방 행정 조직(8도·수령·향리·유향소)", tip: "수령의 권한과 유향소의 향촌 자치 역할을 연결해 정리하세요.", completed: false },
+                    { day: "Day 4 (시험 전날)", focus: "실전 퀴즈 풀기 및 오답 최종 점검", tip: "퀴즈 탭에서 5문제를 모두 맞힐 때까지 반복 테스트하세요.", completed: false }
+                ],
+                quizzes: [
+                    {
+                        question: "조선시대 권력의 독점과 부정을 막기 위해 언론 기능을 담당했던 '삼사'에 해당하지 않는 기관은?",
+                        options: ["사헌부", "사간원", "홍문관", "승정원"],
+                        answerIndex: 3,
+                        explanation: "승정원은 왕명의 출납을 담당하던 왕의 비서 기관입니다. 삼사는 사헌부, 사간원, 홍문관입니다."
+                    },
+                    {
+                        question: "조선의 육조 중 재정과 조세, 호구 조사를 담당했던 기관은 무엇인가요?",
+                        options: ["이조", "호조", "예조", "형조"],
+                        answerIndex: 1,
+                        explanation: "호조는 국가의 재정, 조세, 화폐, 호구 등의 업무를 담당했습니다."
+                    },
+                    {
+                        question: "조선시대 지방 행정 제도에 대한 설명으로 옳은 것은?",
+                        options: ["전국을 5도 양계로 나누었다.", "일부 속현에는 수령을 파견하지 않았다.", "모든 군현에 수령을 파견하여 중앙 집권을 강화했다.", "향리가 수령보다 높은 지위를 가졌다."],
+                        answerIndex: 2,
+                        explanation: "조선은 고려와 달리 속현을 없애고 전국 8도의 모든 군현에 수령을 파견했습니다."
+                    }
+                ]
+            };
+        }
+
+        // =====================================================================
+        // 2. 토스트 알림 & 커스텀 모달 제어
+        // =====================================================================
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            
+            const styles = {
+                info: "bg-slate-800 text-white",
+                success: "bg-emerald-600 text-white",
+                error: "bg-rose-600 text-white",
+                warning: "bg-amber-500 text-white"
+            };
+            const icons = {
+                info: "fa-circle-info",
+                success: "fa-circle-check",
+                error: "fa-circle-exclamation",
+                warning: "fa-triangle-exclamation"
+            };
+
+            toast.className = `${styles[type] || styles.info} px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold flex items-center gap-2 animate-fade-in max-w-full`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(-8px)";
+                toast.style.transition = "all 0.25s ease";
+                setTimeout(() => toast.remove(), 250);
+            }, 2600);
+        }
+
+        function openUserCodeModal() {
+            updateCodeDisplays();
+            document.getElementById("switch-code-input").value = "";
+            document.getElementById("user-code-modal").classList.remove("hidden");
+        }
+
+        function closeUserCodeModal() {
+            document.getElementById("user-code-modal").classList.add("hidden");
+        }
+
+        function copyUserCode() {
+            const tempInput = document.createElement("textarea");
+            tempInput.value = state.userCode;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand("copy");
+                showToast(`식별코드(${state.userCode})가 복사되었습니다!`, "success");
+            } catch (err) {
+                showToast("복사에 실패했습니다. 코드를 직접 선택해주세요.", "error");
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function switchUserCode() {
+            const input = document.getElementById("switch-code-input").value.trim().toUpperCase();
+            if (!input || input.length < 4) {
+                showToast("올바른 개인식별코드를 입력해주세요.", "warning");
+                return;
+            }
+            state.userCode = input;
+            loadDataForCode(input);
+            closeUserCodeModal();
+            renderAll();
+            showToast(`식별코드 [${input}] 데이터로 전환되었습니다.`, "success");
+        }
+
+        function createNewUserCode() {
+            const newCode = generateRandomCode();
+            state.userCode = newCode;
+            state.materials = [];
+            saveCurrentData();
+            updateCodeDisplays();
+            closeUserCodeModal();
+            renderAll();
+            showToast(`새 식별코드 [${newCode}]가 발급되었습니다!`, "success");
+        }
+
+        function exportBackupJson() {
+            const dataStr = JSON.stringify({ code: state.userCode, materials: state.materials }, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `같이해줌_백업_${state.userCode}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("학습 데이터 백업 파일이 다운로드되었습니다.", "success");
+        }
+
+        // =====================================================================
+        // 3. 업로드 모달 & 파일 처리
+        // =====================================================================
+        function setDefaultExamDate() {
+            const d = new Date();
+            d.setDate(d.getDate() + 7);
+            document.getElementById("exam-date-input").value = d.toISOString().split("T")[0];
+        }
+
+        function openUploadModal() {
+            clearSelectedFile();
+            document.getElementById("extra-notes-input").value = "";
+            document.getElementById("custom-title-input").value = "";
+            selectUploadPriority("보통");
+            setDefaultExamDate();
+            document.getElementById("upload-modal").classList.remove("hidden");
+        }
+
+        function closeUploadModal() {
+            document.getElementById("upload-modal").classList.add("hidden");
+        }
+
+        function selectUploadPriority(prio) {
+            state.uploadPriority = prio;
+            document.querySelectorAll(".prio-btn").forEach(btn => {
+                if (btn.dataset.prio === prio) {
+                    btn.className = "prio-btn py-1.5 rounded-lg text-[11px] font-bold transition bg-white text-brand-600 shadow-xs";
+                } else {
+                    btn.className = "prio-btn py-1.5 rounded-lg text-[11px] font-bold transition text-slate-500";
+                }
+            });
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // 15MB 용량 제한 확인
+            if (file.size > 15 * 1024 * 1024) {
+                showToast("파일 크기는 15MB 이하만 업로드할 수 있습니다.", "error");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                const base64Data = dataUrl.split(",")[1];
+                state.uploadFile = {
+                    base64: base64Data,
+                    mimeType: file.type || "application/pdf",
+                    name: file.name,
+                    size: (file.size / (1024 * 1024)).toFixed(2) + " MB"
+                };
+
+                // UI 업데이트
+                document.getElementById("file-placeholder").classList.add("hidden");
+                document.getElementById("file-preview").classList.remove("hidden");
+                document.getElementById("selected-file-name").textContent = file.name;
+                document.getElementById("selected-file-size").textContent = state.uploadFile.size;
+
+                const iconBox = document.getElementById("file-icon-box");
+                const thumbImg = document.getElementById("image-thumb-preview");
+
+                if (file.type.startsWith("image/")) {
+                    iconBox.innerHTML = `<i class="fa-solid fa-image"></i>`;
+                    thumbImg.src = dataUrl;
+                    thumbImg.classList.remove("hidden");
+                } else {
+                    iconBox.innerHTML = `<i class="fa-solid fa-file-pdf"></i>`;
+                    thumbImg.classList.add("hidden");
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearSelectedFile(e) {
+            if (e) e.stopPropagation();
+            state.uploadFile = null;
+            document.getElementById("file-input").value = "";
+            document.getElementById("file-placeholder").classList.remove("hidden");
+            document.getElementById("file-preview").classList.add("hidden");
+            document.getElementById("image-thumb-preview").classList.add("hidden");
+        }
+
+        // =====================================================================
+        // 4. Gemini API 호출 (PDF/이미지 분석 + 요약 + 암기법 + 일정설계 + 퀴즈)
+        // =====================================================================
+        async function processUploadAndGenerate() {
+            const examDate = document.getElementById("exam-date-input").value;
+            const extraNotes = document.getElementById("extra-notes-input").value.trim();
+            const customTitle = document.getElementById("custom-title-input").value.trim();
+
+            if (!state.uploadFile && !extraNotes) {
+                showToast("PDF나 이미지 파일을 업로드하거나 학습할 텍스트를 입력해주세요!", "warning");
+                return;
+            }
+            if (!examDate) {
+                showToast("시험 날짜를 선택해주세요!", "warning");
+                return;
+            }
+
+            // 남은 일수 계산
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const target = new Date(examDate);
+            target.setHours(0, 0, 0, 0);
+            const diffDays = Math.max(1, Math.ceil((target - today) / (1000 * 60 * 60 * 24)));
+
+            closeUploadModal();
+            startLoadingAnimation();
+
+            try {
+                const aiResult = await callGeminiStudyAnalyzer({
+                    file: state.uploadFile,
+                    examDate,
+                    diffDays,
+                    extraNotes,
+                    customTitle
+                });
+
+                const newItem = {
+                    id: "item-" + Date.now(),
+                    title: customTitle || aiResult.title || (state.uploadFile ? state.uploadFile.name : "새 학습 자료"),
+                    category: aiResult.category || "기타",
+                    examDate: examDate,
+                    priority: state.uploadPriority,
+                    status: "진행 안함",
+                    archived: false,
+                    createdAt: Date.now(),
+                    summary: aiResult.summary || [],
+                    mnemonics: aiResult.mnemonics || [],
+                    studyPlan: (aiResult.studyPlan || []).map(p => ({ ...p, completed: false })),
+                    quizzes: aiResult.quizzes || []
+                };
+
+                state.materials.unshift(newItem);
+                state.mainView = "active";
+                state.selectedCategory = "전체";
+                saveCurrentData();
+                stopLoadingAnimation();
+                renderAll();
+                showToast("AI 학습 설계와 암기법, 퀴즈가 완성되었습니다!", "success");
+
+                // 생성 직후 바로 상세 화면 열기
+                openDetailModal(newItem.id);
+
+            } catch (error) {
+                stopLoadingAnimation();
+                showToast("자료 분석 중 오류가 발생했습니다. 다시 시도해주세요.", "error");
+            }
+        }
+
+        let loadingInterval = null;
+        function startLoadingAnimation() {
+            const overlay = document.getElementById("ai-loading-overlay");
+            const stepText = document.getElementById("loading-step-text");
+            const bar = document.getElementById("loading-progress-bar");
+            overlay.classList.remove("hidden");
+
+            const steps = [
+                { text: "업로드한 한글 자료의 핵심 내용을 읽고 있어요...", width: "25%" },
+                { text: "학습 분야를 자동으로 분류하고 요약하는 중...", width: "50%" },
+                { text: "시험 날짜에 맞춘 일별 학습 분량 설계 중...", width: "75%" },
+                { text: "머리에 쏙쏙 들어오는 암기법과 실전 퀴즈 출제 중...", width: "92%" }
+            ];
+            let idx = 0;
+            stepText.textContent = steps[0].text;
+            bar.style.width = steps[0].width;
+
+            loadingInterval = setInterval(() => {
+                idx = (idx + 1) % steps.length;
+                stepText.textContent = steps[idx].text;
+                bar.style.width = steps[idx].width;
+            }, 2500);
+        }
+
+        function stopLoadingAnimation() {
+            if (loadingInterval) clearInterval(loadingInterval);
+            document.getElementById("ai-loading-overlay").classList.add("hidden");
+        }
+
+        /**
+         * Gemini API (gemini-3-flash-preview) 구조화 출력 호출
+         */
+        async function callGeminiStudyAnalyzer({ file, examDate, diffDays, extraNotes, customTitle }) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${API_KEY}`;
+
+            const systemPrompt = `당신은 대한민국 최고의 수험·학습 코치 AI '같이해줌'입니다. 
+사용자가 업로드한 PDF, 이미지(필기, 교재 등) 또는 텍스트 자료를 완벽히 분석하여 다음 5가지를 한국어로 생성하세요:
+1. 학습 분야 자동 분류 ('자격증/수험', '어학/외국어', 'IT/공학', '인문/사회/역사', '자연/과학', '경영/경제', '기타' 중 택1)
+2. 핵심 요약: 시험에 반드시 출제될 핵심 개념을 5~8개의 명확하고 간결한 문장으로 정리
+3. 기발한 암기법(Mnemonics): 외우기 어려운 개념, 순서, 키워드를 앞글자 따기(두문자), 연상법, 스토리텔링 등으로 쉽게 외울 수 있는 암기법 3~5개 제작
+4. 시험 날짜 기준 학습 분량 설계: 오늘부터 시험일(${examDate}, 남은 기간 ${diffDays}일)까지 효율적으로 끝낼 수 있는 단계별 학습 분량(최대 7단계) 설계
+5. 실전 확인 퀴즈: 학습 내용을 제대로 이해했는지 테스트할 수 있는 4지선다 객관식 문제 5개와 상세한 해설`;
+
+            const userParts = [];
+            let promptText = `시험 날짜: ${examDate} (오늘로부터 D-${diffDays})\n`;
+            if (customTitle) promptText += `지정된 제목: ${customTitle}\n`;
+            if (extraNotes) promptText += `사용자 추가 요청/텍스트 내용: ${extraNotes}\n`;
+            promptText += `위 자료를 분석하여 JSON 스키마에 맞춰 학습 설계 결과를 생성해주세요.`;
+
+            userParts.push({ text: promptText });
+
+            if (file && file.base64) {
+                userParts.push({
+                    inlineData: {
+                        mimeType: file.mimeType,
+                        data: file.base64
+                    }
+                });
+            }
+
+            const payload = {
+                contents: [{ role: "user", parts: userParts }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            title: { type: "STRING", description: "자료의 핵심 주제를 담은 한국어 제목" },
+                            category: {
+                                type: "STRING",
+                                description: "'자격증/수험', '어학/외국어', 'IT/공학', '인문/사회/역사', '자연/과학', '경영/경제', '기타' 중 하나"
+                            },
+                            summary: {
+                                type: "ARRAY",
+                                items: { type: "STRING" },
+                                description: "핵심 내용 요약 리스트 (5~8문장)"
+                            },
+                            mnemonics: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        concept: { type: "STRING", description: "암기할 개념 또는 키워드" },
+                                        trick: { type: "STRING", description: "두문자 암기, 스토리텔링 등 핵심 암기 공식" },
+                                        detail: { type: "STRING", description: "암기법 해설" }
+                                    },
+                                    required: ["concept", "trick", "detail"]
+                                }
+                            },
+                            studyPlan: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        day: { type: "STRING", description: "예: Day 1 (오늘), Day 2 등" },
+                                        focus: { type: "STRING", description: "해당 일차에 공부할 핵심 분량" },
+                                        tip: { type: "STRING", description: "구체적인 학습 팁" }
+                                    },
+                                    required: ["day", "focus", "tip"]
+                                }
+                            },
+                            quizzes: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        question: { type: "STRING", description: "4지선다 문제" },
+                                        options: {
+                                            type: "ARRAY",
+                                            items: { type: "STRING" },
+                                            description: "4개의 보기"
+                                        },
+                                        answerIndex: { type: "INTEGER", description: "정답 인덱스 (0~3)" },
+                                        explanation: { type: "STRING", description: "정답 및 오답 해설" }
+                                    },
+                                    required: ["question", "options", "answerIndex", "explanation"]
+                                }
+                            }
+                        },
+                        required: ["title", "category", "summary", "mnemonics", "studyPlan", "quizzes"]
+                    }
+                }
+            };
+
+            // 지수 백오프(Exponential Backoff) 재시도 로직
+            const maxRetries = 4;
+            let delay = 1000;
+
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error("Empty response");
+
+                    return JSON.parse(text);
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // =====================================================================
+        // 5. 메인 대시보드 및 리스트 렌더링
+        // =====================================================================
+        function calculateDDay(examDateStr) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const target = new Date(examDateStr);
+            target.setHours(0, 0, 0, 0);
+            const diff = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+            if (diff === 0) return { label: "D-Day", value: 0, urgent: true };
+            if (diff > 0) return { label: `D-${diff}`, value: diff, urgent: diff <= 3 };
+            return { label: `D+${Math.abs(diff)}`, value: diff, urgent: false };
+        }
+
+        function renderAll() {
+            renderDashboardStats();
+            renderCategoryFilterBar();
+            renderMaterials();
+        }
+
+        function renderDashboardStats() {
+            const activeItems = state.materials.filter(m => !m.archived);
+            const archivedItems = state.materials.filter(m => m.archived);
+
+            document.getElementById("count-active").textContent = activeItems.length;
+            document.getElementById("count-archive").textContent = archivedItems.length;
+
+            const notStarted = activeItems.filter(m => m.status === "진행 안함").length;
+            const inProgress = activeItems.filter(m => m.status === "진행중").length;
+            const completed = activeItems.filter(m => m.status === "완료").length;
+
+            document.getElementById("stat-not-started").textContent = notStarted;
+            document.getElementById("stat-in-progress").textContent = inProgress;
+            document.getElementById("stat-completed").textContent = completed;
+
+            // 가장 임박한 미완료 시험 찾기
+            const upcoming = activeItems
+                .filter(m => m.status !== "완료")
+                .map(m => ({ ...m, dday: calculateDDay(m.examDate) }))
+                .filter(m => m.dday.value >= 0)
+                .sort((a, b) => a.dday.value - b.dday.value);
+
+            const titleEl = document.getElementById("nearest-exam-title");
+            const subEl = document.getElementById("nearest-exam-sub");
+            const badgeEl = document.getElementById("nearest-dday-badge");
+
+            if (upcoming.length > 0) {
+                const nearest = upcoming[0];
+                titleEl.textContent = nearest.title;
+                subEl.textContent = `${nearest.category} · 시험일 ${nearest.examDate}`;
+                badgeEl.textContent = nearest.dday.label;
+            } else if (activeItems.length > 0) {
+                titleEl.textContent = "모든 예정 시험을 잘 준비하고 있어요!";
+                subEl.textContent = "완료된 자료는 보관함으로 정리할 수 있습니다";
+                badgeEl.textContent = "GOOD";
+            } else {
+                titleEl.textContent = "등록된 학습 자료가 없어요";
+                subEl.textContent = "우측 하단 '자료 업로드' 버튼을 눌러 시작하세요";
+                badgeEl.textContent = "D-?";
+            }
+        }
+
+        function switchMainView(view) {
+            state.mainView = view;
+            const activeTab = document.getElementById("tab-active");
+            const archiveTab = document.getElementById("tab-archive");
+            const statusBar = document.getElementById("status-filter-pills");
+
+            if (view === "active") {
+                activeTab.className = "py-2 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5";
+                archiveTab.className = "py-2 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-700 flex items-center justify-center gap-1.5";
+                statusBar.classList.remove("invisible");
+            } else {
+                archiveTab.className = "py-2 rounded-lg text-xs font-bold transition-all bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5";
+                activeTab.className = "py-2 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-700 flex items-center justify-center gap-1.5";
+                statusBar.classList.add("invisible");
+            }
+            renderCategoryFilterBar();
+            renderMaterials();
+        }
+
+        function renderCategoryFilterBar() {
+            const bar = document.getElementById("category-filter-bar");
+            const currentPool = state.materials.filter(m => state.mainView === "active" ? !m.archived : m.archived);
+
+            // 존재하는 카테고리 수집 + 기본 카테고리
+            const categoriesSet = new Set(["전체"]);
+            currentPool.forEach(m => categoriesSet.add(m.category));
+            DEFAULT_CATEGORIES.forEach(c => categoriesSet.add(c));
+
+            bar.innerHTML = Array.from(categoriesSet).map(cat => {
+                const count = cat === "전체"
+                    ? currentPool.length
+                    : currentPool.filter(m => m.category === cat).length;
+
+                // 자료가 0개인 비기본 카테고리는 숨김 (기본 카테고리는 표시)
+                if (count === 0 && cat !== "전체" && !DEFAULT_CATEGORIES.includes(cat)) return "";
+
+                const isSelected = state.selectedCategory === cat;
+                const btnClass = isSelected
+                    ? "bg-brand-600 text-white shadow-sm shadow-brand-600/20 border-brand-600"
+                    : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50";
+
+                return `
+                    <button onclick="selectCategory('${cat}')" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border transition flex items-center gap-1.5 ${btnClass}">
+                        <span>${cat}</span>
+                        <span class="text-[10px] opacity-80">${count}</span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function selectCategory(cat) {
+            state.selectedCategory = cat;
+            renderCategoryFilterBar();
+            renderMaterials();
+        }
+
+        function setStatusFilter(status) {
+            state.statusFilter = status;
+            document.querySelectorAll(".status-pill").forEach(pill => {
+                if (pill.dataset.status === status) {
+                    pill.className = "status-pill active px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-white transition";
+                } else {
+                    pill.className = "status-pill px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white text-slate-500 border border-slate-200 transition";
+                }
+            });
+            renderMaterials();
+        }
+
+        function renderMaterials() {
+            const container = document.getElementById("materials-list");
+            const sortBy = document.getElementById("sort-select").value;
+
+            let list = state.materials.filter(m => state.mainView === "active" ? !m.archived : m.archived);
+
+            // 분야 필터
+            if (state.selectedCategory !== "전체") {
+                list = list.filter(m => m.category === state.selectedCategory);
+            }
+
+            // 상태 필터 (학습 자료실일 때만)
+            if (state.mainView === "active" && state.statusFilter !== "ALL") {
+                list = list.filter(m => m.status === state.statusFilter);
+            }
+
+            // 정렬
+            const prioWeight = { "높음": 3, "보통": 2, "낮음": 1 };
+            list.sort((a, b) => {
+                if (sortBy === "priority") {
+                    return (prioWeight[b.priority] || 0) - (prioWeight[a.priority] || 0);
+                } else if (sortBy === "dday") {
+                    return new Date(a.examDate) - new Date(b.examDate);
+                } else {
+                    return b.createdAt - a.createdAt;
+                }
+            });
+
+            if (list.length === 0) {
+                const isArchive = state.mainView === "archive";
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-8 text-center border border-slate-100 mt-2">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3 text-2xl">
+                            <i class="fa-solid ${isArchive ? 'fa-box-open' : 'fa-folder-open'}"></i>
+                        </div>
+                        <h3 class="text-sm font-extrabold text-slate-700">
+                            ${isArchive ? '보관함에 이동된 자료가 없어요' : '해당 조건의 학습 자료가 없어요'}
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-1">
+                            ${isArchive ? '학습을 "완료"한 자료를 보관함으로 옮겨 깔끔하게 관리해보세요.' : '새 PDF나 이미지 자료를 업로드해 AI 학습을 시작해보세요!'}
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(item => {
+                const dday = calculateDDay(item.examDate);
+                const totalSteps = item.studyPlan?.length || 0;
+                const doneSteps = item.studyPlan?.filter(s => s.completed).length || 0;
+                const progressPct = totalSteps > 0 ? Math.round((doneSteps / totalSteps) * 100) : 0;
+
+                const prioBadges = {
+                    "높음": "bg-rose-50 text-rose-600 border-rose-200/60",
+                    "보통": "bg-amber-50 text-amber-600 border-amber-200/60",
+                    "낮음": "bg-slate-100 text-slate-500 border-slate-200/60"
+                };
+
+                const statusStyles = {
+                    "진행 안함": "bg-slate-100 text-slate-600",
+                    "진행중": "bg-amber-100 text-amber-800",
+                    "완료": "bg-emerald-100 text-emerald-700"
+                };
+
+                const ddayClass = dday.urgent
+                    ? "bg-rose-500 text-white"
+                    : "bg-slate-800 text-white";
+
+                return `
+                    <div onclick="openDetailModal('${item.id}')" class="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-xs hover:shadow-md active:scale-[0.99] transition cursor-pointer">
+                        <!-- 상단 메타 배지 줄 -->
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-brand-50 text-brand-700">
+                                    ${item.category}
+                                </span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${prioBadges[item.priority] || prioBadges['보통']}">
+                                    우선순위 · ${item.priority}
+                                </span>
+                            </div>
+                            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg shrink-0 ${ddayClass}">
+                                ${dday.label}
+                            </span>
+                        </div>
+
+                        <!-- 제목 & 요약 미리보기 -->
+                        <h3 class="text-sm font-extrabold text-slate-900 mt-2.5 line-clamp-1">${item.title}</h3>
+                        <p class="text-xs text-slate-500 mt-1 line-clamp-1">
+                            ${item.summary && item.summary[0] ? item.summary[0] : '요약 내용을 확인하려면 터치하세요'}
+                        </p>
+
+                        <!-- 학습 분량 진척도 바 -->
+                        <div class="mt-3">
+                            <div class="flex items-center justify-between text-[11px] mb-1">
+                                <span class="text-slate-400 font-medium">학습 설계 진도 (${doneSteps}/${totalSteps}단계)</span>
+                                <span class="font-bold text-brand-600">${progressPct}%</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-brand-600 rounded-full transition-all" style="width: ${progressPct}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- 하단 3단계 상태 빠른 전환 & 보관함 이동 버튼 -->
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2" onclick="event.stopPropagation()">
+                            <div class="flex items-center gap-1">
+                                ${["진행 안함", "진행중", "완료"].map(st => `
+                                    <button onclick="quickChangeStatus('${item.id}', '${st}')" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${item.status === st ? statusStyles[st] + ' ring-1 ring-inset ring-black/10' : 'text-slate-400 hover:bg-slate-50'}">
+                                        ${st}
+                                    </button>
+                                `).join("")}
+                            </div>
+
+                            ${item.status === "완료" && !item.archived ? `
+                                <button onclick="quickArchiveItem('${item.id}', true)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold flex items-center gap-1 shadow-xs transition">
+                                    <i class="fa-solid fa-box-archive"></i> 보관함 이동
+                                </button>
+                            ` : item.archived ? `
+                                <button onclick="quickArchiveItem('${item.id}', false)" class="px-2.5 py-1 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-[10px] font-bold flex items-center gap-1 transition">
+                                    <i class="fa-solid fa-rotate-left"></i> 학습실 복원
+                                </button>
+                            ` : `
+                                <span class="text-[11px] font-bold text-brand-600 flex items-center gap-0.5" onclick="openDetailModal('${item.id}')">
+                                    학습하기 <i class="fa-solid fa-chevron-right text-[9px]"></i>
+                                </span>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function quickChangeStatus(id, newStatus) {
+            const item = state.materials.find(m => m.id === id);
+            if (!item) return;
+            item.status = newStatus;
+            saveCurrentData();
+            renderAll();
+            showToast(`상태가 '${newStatus}'(으)로 변경되었습니다.`, "info");
+        }
+
+        function quickArchiveItem(id, toArchive) {
+            const item = state.materials.find(m => m.id === id);
+            if (!item) return;
+            item.archived = toArchive;
+            saveCurrentData();
+            renderAll();
+            showToast(toArchive ? "학습 완료 보관함으로 이동되었습니다!" : "학습 자료실로 복원되었습니다.", "success");
+        }
+
+        // =====================================================================
+        // 6. 상세 학습 화면 (학습 설계 / 요약 / 암기법 / 퀴즈)
+        // =====================================================================
+        function openDetailModal(id) {
+            const item = state.materials.find(m => m.id === id);
+            if (!item) return;
+
+            state.currentDetailId = id;
+            state.currentDetailTab = "plan";
+            resetQuizState();
+
+            renderDetailHeaderAndControls(item);
+            switchDetailTab("plan");
+            document.getElementById("detail-modal").classList.remove("hidden");
+        }
+
+        function closeDetailModal() {
+            document.getElementById("detail-modal").classList.add("hidden");
+            state.currentDetailId = null;
+            renderAll();
+        }
+
+        function renderDetailHeaderAndControls(item) {
+            const dday = calculateDDay(item.examDate);
+            document.getElementById("detail-category-badge").textContent = item.category;
+            document.getElementById("detail-dday-badge").textContent = dday.label;
+            document.getElementById("detail-title").textContent = item.title;
+            document.getElementById("detail-exam-date-text").textContent = `시험 예정일: ${item.examDate} (${dday.label})`;
+
+            // 상태 버튼 스타일 갱신
+            document.querySelectorAll(".detail-status-btn").forEach(btn => {
+                const st = btn.dataset.detailStatus;
+                if (st === item.status) {
+                    const colors = {
+                        "진행 안함": "bg-slate-700 text-white shadow-xs",
+                        "진행중": "bg-amber-500 text-white shadow-xs",
+                        "완료": "bg-emerald-600 text-white shadow-xs"
+                    };
+                    btn.className = `detail-status-btn py-1.5 rounded-lg text-[11px] font-bold transition ${colors[st]}`;
+                } else {
+                    btn.className = "detail-status-btn py-1.5 rounded-lg text-[11px] font-bold transition text-slate-500";
+                }
+            });
+
+            // 우선순위 버튼 스타일 갱신
+            document.querySelectorAll(".detail-prio-btn").forEach(btn => {
+                const pr = btn.dataset.detailPrio;
+                if (pr === item.priority) {
+                    btn.className = "detail-prio-btn py-1 rounded-lg text-[11px] font-bold transition bg-white text-brand-600 shadow-xs";
+                } else {
+                    btn.className = "detail-prio-btn py-1 rounded-lg text-[11px] font-bold transition text-slate-500";
+                }
+            });
+
+            // 완료 상태일 때 보관함 배너 노출
+            const archiveBanner = document.getElementById("archive-action-banner");
+            const archiveBtn = document.getElementById("archive-toggle-btn");
+            if (item.status === "완료" || item.archived) {
+                archiveBanner.classList.remove("hidden");
+                if (item.archived) {
+                    archiveBtn.className = "w-full py-2.5 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-2 transition";
+                    archiveBtn.innerHTML = `<i class="fa-solid fa-rotate-left"></i><span>보관함에서 꺼내 학습 자료실로 복원</span>`;
+                } else {
+                    archiveBtn.className = "w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-2 transition";
+                    archiveBtn.innerHTML = `<i class="fa-solid fa-box-archive"></i><span>전부 학습 완료! 보관함으로 이동하기</span>`;
+                }
+            } else {
+                archiveBanner.classList.add("hidden");
+            }
+        }
+
+        function updateItemStatus(newStatus) {
+            const item = state.materials.find(m => m.id === state.currentDetailId);
+            if (!item) return;
+            item.status = newStatus;
+            saveCurrentData();
+            renderDetailHeaderAndControls(item);
+            showToast(`학습 상태가 '${newStatus}'(으)로 변경되었습니다.`, "info");
+        }
+
+        function updateItemPriority(newPrio) {
+            const item = state.materials.find(m => m.id === state.currentDetailId);
+            if (!item) return;
+            item.priority = newPrio;
+            saveCurrentData();
+            renderDetailHeaderAndControls(item);
+            showToast(`우선순위가 '${newPrio}'(으)로 설정되었습니다.`, "info");
+        }
+
+        function toggleArchiveCurrentItem() {
+            const item = state.materials.find(m => m.id === state.currentDetailId);
+            if (!item) return;
+            item.archived = !item.archived;
+            saveCurrentData();
+            renderDetailHeaderAndControls(item);
+            showToast(item.archived ? "보관함으로 이동되었습니다!" : "학습 자료실로 복원되었습니다.", "success");
+            if (item.archived) {
+                closeDetailModal();
+            }
+        }
+
+        // 삭제 확인 모달
+        function promptDeleteCurrentItem() {
+            document.getElementById("confirm-modal").classList.remove("hidden");
+        }
+
+        function closeConfirmModal() {
+            document.getElementById("confirm-modal").classList.add("hidden");
+        }
+
+        function executeDeleteItem() {
+            if (!state.currentDetailId) return;
+            state.materials = state.materials.filter(m => m.id !== state.currentDetailId);
+            saveCurrentData();
+            closeConfirmModal();
+            closeDetailModal();
+            showToast("학습 자료가 삭제되었습니다.", "info");
+        }
+
+        // 상세 서브 탭 전환
+        function switchDetailTab(tabName) {
+            state.currentDetailTab = tabName;
+            document.querySelectorAll(".dtab-btn").forEach(btn => {
+                if (btn.dataset.dtab === tabName) {
+                    btn.className = "dtab-btn py-3 text-xs font-extrabold text-brand-600 border-b-2 border-brand-600 transition";
+                } else {
+                    btn.className = "dtab-btn py-3 text-xs font-bold text-slate-400 border-b-2 border-transparent transition";
+                }
+            });
+
+            const item = state.materials.find(m => m.id === state.currentDetailId);
+            if (!item) return;
+
+            const contentEl = document.getElementById("detail-tab-content");
+            if (tabName === "plan") renderStudyPlanTab(item, contentEl);
+            else if (tabName === "summary") renderSummaryTab(item, contentEl);
+            else if (tabName === "mnemonic") renderMnemonicTab(item, contentEl);
+            else if (tabName === "quiz") renderQuizTab(item, contentEl);
+        }
+
+        // [탭 1] 시험 날짜 기준 학습 분량 설계
+        function renderStudyPlanTab(item, container) {
+            const plans = item.studyPlan || [];
+            const doneCount = plans.filter(p => p.completed).length;
+
+            container.innerHTML = `
+                <div class="bg-indigo-50/80 border border-indigo-100 rounded-2xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <h4 class="text-xs font-extrabold text-indigo-950">시험일 맞춤 학습 로드맵</h4>
+                        <p class="text-[11px] text-indigo-700 mt-0.5">단계별 학습을 완료할 때마다 체크해보세요!</p>
+                    </div>
+                    <span class="text-xs font-black bg-white text-brand-600 px-3 py-1.5 rounded-xl shadow-xs">
+                        ${doneCount} / ${plans.length} 완료
+                    </span>
+                </div>
+
+                <div class="space-y-2.5">
+                    ${plans.map((step, idx) => `
+                        <div onclick="toggleStudyStep(${idx})" class="bg-white rounded-2xl p-4 border ${step.completed ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200/80'} shadow-xs cursor-pointer transition active:scale-[0.99] flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition ${step.completed ? 'bg-emerald-500 text-white' : 'border-2 border-slate-300 text-transparent'}">
+                                <i class="fa-solid fa-check text-xs"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-extrabold ${step.completed ? 'text-emerald-600' : 'text-brand-600'}">${step.day}</span>
+                                    ${step.completed ? '<span class="text-[10px] font-bold text-emerald-600">학습 완료</span>' : ''}
+                                </div>
+                                <h5 class="text-sm font-bold mt-0.5 ${step.completed ? 'line-through text-slate-400' : 'text-slate-900'}">${step.focus}</h5>
+                                <p class="text-xs text-slate-500 mt-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                                    💡 ${step.tip}
+                                </p>
+                            </div>
+                        </div>
+                    `).join("")}
+                </div>
+            `;
+        }
+
+        function toggleStudyStep(index) {
+            const item = state.materials.find(m => m.id === state.currentDetailId);
+            if (!item || !item.studyPlan[index]) return;
+
+            item.studyPlan[index].completed = !item.studyPlan[index].completed;
+
+            // 진척도에 따라 상태 자동 추천 업데이트
+            const allDone = item.studyPlan.every(s => s.completed);
+            const anyDone = item.studyPlan.some(s => s.completed);
+            if (allDone) {
+                item.status = "완료";
+                showToast("모든 학습 분량을 마쳤어요! 상태가 '완료'로 변경되었습니다 🎉", "success");
+            } else if (anyDone && item.status === "진행 안함") {
+                item.status = "진행중";
+            }
+
+            saveCurrentData();
+            renderDetailHeaderAndControls(item);
+            renderStudyPlanTab(item, document.getElementById("detail-tab-content"));
+        }
+
+        // [탭 2] 핵심 요약
+        function renderSummaryTab(item, container) {
+            const summaries = item.summary || [];
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+                    <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-slate-100">
+                        <h4 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                            <i class="fa-solid fa-highlighter text-amber-400"></i> 시험 직전 핵심 요약 노트
+                        </h4>
+                        <span class="text-[11px] font-bold text-slate-400">총 ${summaries.length}개 포인트</span>
+                    </div>
+                    <ul class="space-y-3">
+                        ${summaries.map((point, idx) => `
+                            <li class="flex items-start gap-2.5 text-xs leading-relaxed text-slate-700">
+                                <span class="w-5 h-5 rounded-full bg-brand-100 text-brand-700 font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                                    ${idx + 1}
+                                </span>
+                                <span class="flex-1 font-medium">${point}</span>
+                            </li>
+                        `).join("")}
+                    </ul>
+                </div>
+            `;
+        }
+
+        // [탭 3] 기발한 암기법
+        function renderMnemonicTab(item, container) {
+            const mnemonics = item.mnemonics || [];
+            container.innerHTML = `
+                <div class="bg-amber-50/90 border border-amber-200/70 rounded-2xl p-3.5">
+                    <h4 class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-lightbulb text-amber-500"></i> 같이해줌 AI 맞춤형 암기 비법
+                    </h4>
+                    <p class="text-[11px] text-amber-800 mt-0.5">앞글자 따기와 연상 스토리로 시험장에서도 절대 잊지 않게 도와드려요.</p>
+                </div>
+
+                <div class="space-y-3">
+                    ${mnemonics.map((m, idx) => `
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+                            <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-violet-100 text-violet-700">
+                                암기 포인트 #${idx + 1} · ${m.concept}
+                            </span>
+                            <div class="mt-2.5 p-3 rounded-xl bg-gradient-to-r from-brand-50 to-violet-50 border border-brand-100">
+                                <p class="text-sm font-extrabold text-brand-800 leading-snug">
+                                    "${m.trick}"
+                                </p>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-2.5 leading-relaxed">
+                                ${m.detail}
+                            </p>
+                        </div>
+                    `).join("")}
+                </div>
+            `;
+        }
+
+        // [탭 4] 실전 퀴즈 테스트
+        function resetQuizState() {
+            state.quizState = {
+                currentIndex: 0,
+                selectedOption: null,
+                score: 0,
+                answered: false,
+                finished: false
+            };
+        }
+
+        function renderQuizTab(item, container) {
+            const quizzes = item.quizzes || [];
+            if (quizzes.length === 0) {
+                container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">생성된 퀴즈가 없습니다.</div>`;
+                return;
+            }
+
+            const qs = state.quizState;
+
+            // 퀴즈 최종 결과 화면
+            if (qs.finished) {
+                const percent = Math.round((qs.score / quizzes.length) * 100);
+                const isPerfect = qs.score === quizzes.length;
+
+                container.innerHTML = `
+                    <div class="bg-white rounded-3xl p-6 text-center border border-slate-200/80 shadow-sm animate-fade-in">
+                        <div class="w-16 h-16 rounded-2xl ${isPerfect ? 'bg-emerald-100 text-emerald-600' : 'bg-brand-100 text-brand-600'} flex items-center justify-center mx-auto mb-3 text-3xl">
+                            <i class="fa-solid ${isPerfect ? 'fa-trophy' : 'fa-medal'}"></i>
+                        </div>
+                        <span class="text-xs font-bold text-slate-400">실전 테스트 결과</span>
+                        <h3 class="text-2xl font-black text-slate-900 mt-1">${qs.score} / ${quizzes.length} 문제 정답 (${percent}점)</h3>
+                        <p class="text-xs text-slate-500 mt-2">
+                            ${isPerfect ? '완벽해요! 이제 학습 상태를 [완료]로 바꾸고 보관함으로 이동해도 좋겠어요.' : '틀린 문제의 해설을 다시 한번 확인하고 만점에 도전해보세요!'}
+                        </p>
+
+                        <div class="mt-5 space-y-2">
+                            ${isPerfect && item.status !== "완료" ? `
+                                <button onclick="updateItemStatus('완료')" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition">
+                                    학습 상태 '완료'로 변경하기
+                                </button>
+                            ` : ''}
+                            <button onclick="retryQuiz()" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-sm transition">
+                                <i class="fa-solid fa-rotate-right mr-1"></i> 퀴즈 다시 풀기
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // 현재 문제 렌더링
+            const q = quizzes[qs.currentIndex];
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs animate-fade-in">
+                    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                        <span class="text-xs font-extrabold text-brand-600">Q${qs.currentIndex + 1} / ${quizzes.length}</span>
+                        <span class="text-[11px] font-bold text-slate-400">현재 점수: ${qs.score}점</span>
+                    </div>
+
+                    <h4 class="text-sm font-extrabold text-slate-900 mt-3.5 leading-relaxed">
+                        ${q.question}
+                    </h4>
+
+                    <div class="mt-4 space-y-2">
+                        ${q.options.map((opt, optIdx) => {
+                            let btnStyle = "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100";
+                            let badgeStyle = "bg-white text-slate-500 border-slate-200";
+
+                            if (qs.answered) {
+                                if (optIdx === q.answerIndex) {
+                                    btnStyle = "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold";
+                                    badgeStyle = "bg-emerald-500 text-white border-emerald-500";
+                                } else if (optIdx === qs.selectedOption) {
+                                    btnStyle = "bg-rose-50 border-rose-500 text-rose-900";
+                                    badgeStyle = "bg-rose-500 text-white border-rose-500";
+                                } else {
+                                    btnStyle = "bg-slate-50 border-slate-100 text-slate-400 opacity-70";
+                                }
+                            }
+
+                            return `
+                                <button onclick="submitQuizAnswer(${optIdx})" ${qs.answered ? 'disabled' : ''} class="w-full text-left p-3.5 rounded-xl border text-xs transition flex items-center gap-3 ${btnStyle}">
+                                    <span class="w-6 h-6 rounded-full border text-[11px] font-extrabold flex items-center justify-center shrink-0 ${badgeStyle}">
+                                        ${optIdx + 1}
+                                    </span>
+                                    <span class="flex-1 leading-snug">${opt}</span>
+                                </button>
+                            `;
+                        }).join("")}
+                    </div>
+
+                    ${qs.answered ? `
+                        <div class="mt-4 p-3.5 rounded-xl bg-slate-800 text-white text-xs leading-relaxed animate-fade-in">
+                            <div class="font-extrabold text-amber-300 mb-1">
+                                ${qs.selectedOption === q.answerIndex ? '⭕ 정답입니다!' : `❌ 아쉽네요! 정답은 ${q.answerIndex + 1}번입니다.`}
+                            </div>
+                            <p class="text-slate-200">${q.explanation}</p>
+                        </div>
+
+                        <button onclick="nextQuizQuestion()" class="w-full mt-4 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-extrabold shadow-md transition">
+                            ${qs.currentIndex + 1 < quizzes.length ? '다음 문제로 이동 <i class="fa-solid fa-arrow-right ml-1"></i>' : '최종 결과 확인하기'}
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function submitQuizAnswer(selectedIdx) {
+            const item = state.materials.find(m => m.id === state.currentDetailId);
+            if (!item || state.quizState.answered) return;
+
+            const q = item.quizzes[state.quizState.currentIndex];
+            state.quizState.answered = true;
+            state.quizState.selectedOption = selectedIdx;
+
+            if (selectedIdx === q.answerIndex) {
+                state.quizState.score += 1;
+            }
+
+            // 퀴즈를 풀기 시작하면 '진행 안함' -> '진행중' 자동 전환
+            if (item.status === "진행 안함") {
+                item.status = "진행중";
+                saveCurrentData();
+                renderDetailHeaderAndControls(item);
+            }
+
+            renderQuizTab(item, document.getElementById("detail-tab-content"));
+        }
+
+        function nextQuizQuestion() {
+            const item = state.materials.find(m => m.id === state.currentDetailId);
+            if (!item) return;
+
+            if (state.quizState.currentIndex + 1 < item.quizzes.length) {
+                state.quizState.currentIndex += 1;
+                state.quizState.answered = false;
+                state.quizState.selectedOption = null;
+            } else {
+                state.quizState.finished = true;
+            }
+            renderQuizTab(item, document.getElementById("detail-tab-content"));
+        }
+
+        function retryQuiz() {
+            const item = state.materials.find(m => m.id === state.currentDetailId);
+            if (!item) return;
+            resetQuizState();
+            renderQuizTab(item, document.getElementById("detail-tab-content"));
+        }
+    </script>
+</body>
+</html>
